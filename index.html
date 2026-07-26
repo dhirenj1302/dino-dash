@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#15314f">
+  <meta name="description" content="Aaryan and Jamie's Dino Dash — play, take a selfie and compete on the shared leaderboard.">
+  <title>Aaryan & Jamie's Dino Dash</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="startScreen" class="screen active" aria-label="Start screen">
+    <header class="hero">
+      <div class="hero-dino" aria-hidden="true">🦖</div>
+      <h1>DINO DASH</h1>
+      <p>Aaryan & Jamie's challenge</p>
+    </header>
+
+    <section class="card leaderboard-card" aria-labelledby="leaderboardHeading">
+      <div class="card-heading">
+        <div>
+          <h2 id="leaderboardHeading">🏆 Leaderboard</h2>
+          <small id="leaderboardUpdated">Live high scores</small>
+        </div>
+        <button id="refreshLeaderboard" class="round-small" type="button" aria-label="Refresh leaderboard">↻</button>
+      </div>
+      <p id="leaderboardStatus" class="status" aria-live="polite">Loading scores…</p>
+      <ol id="leaderboardList" class="leaderboard"></ol>
+    </section>
+
+    <section class="card player-card">
+      <label for="playerName">Player nickname</label>
+      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="e.g. Aaryan" inputmode="text">
+      <p class="privacy">Use a first name or nickname only. The selfie stays on the player's device.</p>
+      <div class="actions">
+        <label class="camera-button" for="selfieInput">📷 SELFIE</label>
+        <input id="selfieInput" type="file" accept="image/*" capture="user" hidden>
+        <button id="removeSelfie" class="plain-button" type="button" hidden>Remove</button>
+      </div>
+      <div id="selfiePreviewWrap" class="selfie-preview" hidden>
+        <img id="selfiePreview" alt="Selected selfie preview">
+      </div>
+    </section>
+
+    <p id="startHint" class="start-hint">Enter a nickname, then press JUMP</p>
+  </section>
+
+  <section id="gameScreen" class="screen game-screen" aria-label="Game">
+    <header class="hud">
+      <div><span>PLAYER</span><strong id="hudName">Player</strong></div>
+      <div><span>SCORE</span><strong id="hudScore">0</strong></div>
+      <div><span>LEVEL</span><strong id="hudLevel">1</strong></div>
+      <div><span>COINS</span><strong id="hudCoins">0</strong></div>
+    </header>
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Dino Dash game area"></canvas>
+      <div id="announcement" class="announcement" aria-live="polite"></div>
+      <button id="pauseButton" class="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
+    </div>
+  </section>
+
+  <section id="gameOverScreen" class="screen game-over" aria-label="Game over">
+    <h2>GAME OVER</h2>
+    <p id="gameOverMessage">Great run!</p>
+    <div class="results">
+      <div><span>SCORE</span><strong id="finalScore">0</strong></div>
+      <div><span>LEVEL</span><strong id="finalLevel">1</strong></div>
+      <div><span>COINS</span><strong id="finalCoins">0</strong></div>
+      <div><span>YOUR BEST</span><strong id="personalBest">0</strong></div>
+    </div>
+    <p id="submitStatus" class="status" aria-live="polite"></p>
+    <section class="card leaderboard-card compact">
+      <div class="card-heading"><h2>🏆 Updated leaderboard</h2></div>
+      <ol id="gameOverLeaderboard" class="leaderboard"></ol>
+    </section>
+    <button id="playAgain" class="play-again" type="button">PLAY AGAIN</button>
+  </section>
+
+  <button id="jumpButton" class="jump-button" type="button" aria-label="Jump or start game">JUMP</button>
+</main>
+<script src="./game.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dino-dash",
+  "pages_build_output_dir": ".",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dino-dash-scores",
+      "database_id": "d4ebb32e-e0ba-422b-9cbf-23a1cdd16cd1"
+    }
+  ]
+}
