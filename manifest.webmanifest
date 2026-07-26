@@ -1,9 +1,9 @@
 {
-  "name": "Aaryan & Jamie's Dino Dash",
-  "short_name": "Dino Dash",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#91e5ff",
-  "theme_color": "#15314f",
-  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name":"Dino Dash — Aaryan & Jamie's Challenge",
+  "short_name":"Dino Dash",
+  "start_url":"/",
+  "display":"standalone",
+  "background_color":"#8fe6f5",
+  "theme_color":"#8fe6f5",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

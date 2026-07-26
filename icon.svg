@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#91e5ff"/>
-  <circle cx="256" cy="256" r="190" fill="#ffd43b" stroke="#15314f" stroke-width="24"/>
-  <text x="256" y="338" text-anchor="middle" font-size="250">🦖</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#8fe6f5"/><text x="256" y="340" font-size="300" text-anchor="middle">🦖</text></svg>
