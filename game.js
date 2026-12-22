@@ -113,7 +113,7 @@ function createRun(){
 async function beginGame(){
   const name=nicknameInput.value.trim().replace(/\s+/g,' ').slice(0,16);
   if(!name){$('startHint').textContent='Please enter a nickname first';nicknameInput.focus();return;}
-  currentPlayer=name;localStorage.setItem('dinoNickname',name);
+  $('gameOverScreen').querySelector('h2').textContent='GAME OVER';currentPlayer=name;localStorage.setItem('dinoNickname',name);
   $('gameOverScreen').querySelector('h2').textContent='GAME OVER';
   showScreen('game');
   requestAnimationFrame(()=>{
@@ -144,7 +144,7 @@ function loop(t){
 function update(dt){
   const r=run,lvl=LEVELS[r.level-1]; if(r.boss){updateBoss(dt);return;} r.elapsed+=dt; r.score+=dt*(76+r.level*5);
   const next=r.level<LEVELS.length && r.score>=LEVELS[r.level-1].scoreEnd;
-  if(next){r.level++;showLevelBanner();if(r.level===15){startBoss();return;}}
+  if(next){r.level++;showLevelBanner();if(r.level%5===0){startBoss();return;}}
   const current=LEVELS[r.level-1];
   r.player.vy+=1900*dt;r.player.y+=r.player.vy*dt;
   if(r.player.y>=r.groundY-r.player.h){r.player.y=r.groundY-r.player.h;r.player.vy=0;r.player.jumps=0;}
@@ -224,8 +224,10 @@ async function endGame(){
 async function loadGameOverLeaderboard(){try{const r=await fetch('/api/leaderboard',{cache:'no-store'});const d=await r.json();const p=d.players||d.scores||d||[];$('gameOverLeaderboard').innerHTML=p.slice(0,5).map((x,i)=>`<div><span>${i+1}. ${escapeHtml(x.name||'Player')}</span><strong>${Number(x.score??x.best_score??0).toLocaleString()}</strong></div>`).join('');}catch{$('gameOverLeaderboard').innerHTML='';}}
 
 function startBoss(){
-  run.obstacles=[];run.coinsArr=[];run.boss={hp:20,lives:3,shots:[],fire:[],timer:2,cooldown:0,inv:0,won:false};
-  const banner=$('levelBanner');banner.textContent='DRAGON KING! Tap screen to shoot';banner.classList.remove('hidden');
+  const config={5:{name:'VOLCANO MONSTER',hp:10,bonus:1000,interval:2.0,speed:230,color:'#e36b25'},10:{name:'RAINBOW ROBOT',hp:15,bonus:2500,interval:1.65,speed:265,color:'#7856c9'},15:{name:'DRAGON KING',hp:20,bonus:5000,interval:1.35,speed:300,color:'#a92c48'}}[run.level];
+  run.obstacles=[];run.coinsArr=[];run.boss={...config,maxHp:config.hp,lives:3,shots:[],fire:[],timer:2,cooldown:0,inv:0,won:false};
+  $('levelValue').textContent=run.level;
+  const banner=$('levelBanner');banner.textContent=run.boss.name+'! Tap screen to shoot';banner.classList.remove('hidden');
 }
 canvas.style.touchAction='none';
 canvas.addEventListener('pointerdown',e=>{if(!run?.boss||run.over||state!=='game')return;e.preventDefault();const b=run.boss;if(b.cooldown>0)return;b.cooldown=.14;b.shots.push({x:run.player.x+55,y:run.player.y+38});});
@@ -233,21 +235,21 @@ function updateBoss(dt){
  const r=run,b=r.boss,p=r.player;r.elapsed+=dt;b.cooldown-=dt;b.inv-=dt;
  p.vy+=1900*dt;p.y+=p.vy*dt;if(p.y>=r.groundY-p.h){p.y=r.groundY-p.h;p.vy=0;p.jumps=0;}
  const bx=r.w- Math.min(105,r.w*.25), by=r.groundY-105;
- b.timer-=dt;if(b.timer<=0){b.timer=1.35;b.fire.push({x:bx-25,y:r.groundY-25});}
+ b.timer-=dt;if(b.timer<=0){b.timer=b.interval;b.fire.push({x:bx-25,y:r.groundY-25});}
  for(const a of b.shots){a.x+=720*dt;if(a.x>=bx-38&&a.x<=bx+45&&a.y>=by-45&&a.y<=r.groundY){a.hit=true;b.hp--;}}
  b.shots=b.shots.filter(a=>!a.hit&&a.x<r.w+20);
- if(b.hp<=0){b.won=true;r.score+=5000;$('scoreValue').textContent=Math.floor(r.score).toLocaleString();endGame();$('gameOverScreen').querySelector('h2').textContent='VICTORY! DRAGON DEFEATED';return;}
- for(const a of b.fire){a.x-=300*dt;if(!a.hit&&b.inv<=0&&circleRect({x:a.x,y:a.y,r:13},p)){a.hit=true;b.lives--;b.inv=1.1;}}
+ if(b.hp<=0){b.won=true;r.score=Math.max(r.score+b.bonus,LEVELS[r.level-1].scoreEnd===999999?0:LEVELS[r.level-1].scoreEnd);$('scoreValue').textContent=Math.floor(r.score).toLocaleString();if(r.level===15){endGame();$('gameOverScreen').querySelector('h2').textContent='VICTORY! DRAGON DEFEATED';return;}r.boss=null;r.level++;r.spawnTimer=2.9;$('levelValue').textContent=r.level;showLevelBanner();return;}
+ for(const a of b.fire){a.x-=b.speed*dt;if(!a.hit&&b.inv<=0&&circleRect({x:a.x,y:a.y,r:13},p)){a.hit=true;b.lives--;b.inv=1.1;}}
  b.fire=b.fire.filter(a=>!a.hit&&a.x>-20);if(b.lives<=0){endGame();return;}
- $('scoreValue').textContent=Math.floor(r.score).toLocaleString();$('levelValue').textContent=15;
+ $('scoreValue').textContent=Math.floor(r.score).toLocaleString();$('levelValue').textContent=r.level;
 }
 function drawBoss(){
  const r=run,b=r.boss,p=r.player,x=r.w-Math.min(105,r.w*.25),y=r.groundY-105;
- ctx.save();ctx.fillStyle='#a92c48';ctx.beginPath();ctx.ellipse(x,y+55,43,52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y+25);ctx.lineTo(x+45,y-35);ctx.lineTo(x+30,y+65);ctx.fill();ctx.beginPath();ctx.arc(x-15,y,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce54';ctx.beginPath();ctx.moveTo(x-40,y-22);ctx.lineTo(x-34,y-52);ctx.lineTo(x-17,y-29);ctx.lineTo(x,y-52);ctx.lineTo(x+9,y-22);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(x-28,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-31,y-7,4,6);
+ ctx.save();ctx.fillStyle=b.color;if(r.level===10){ctx.fillRect(x-40,y-20,80,110);ctx.fillStyle='#b9e8ff';ctx.fillRect(x-30,y-10,60,28);ctx.fillStyle='#333';ctx.fillRect(x-22,y,12,8);ctx.fillRect(x+10,y,12,8);}else if(r.level===5){ctx.beginPath();ctx.moveTo(x-48,y+95);ctx.lineTo(x-20,y-35);ctx.lineTo(x+15,y-15);ctx.lineTo(x+48,y+95);ctx.fill();ctx.fillStyle='#ffcf49';ctx.fillRect(x-20,y+10,12,9);ctx.fillRect(x+8,y+10,12,9);}else{ctx.beginPath();ctx.ellipse(x,y+55,43,52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y+25);ctx.lineTo(x+45,y-35);ctx.lineTo(x+30,y+65);ctx.fill();ctx.beginPath();ctx.arc(x-15,y,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce54';ctx.beginPath();ctx.moveTo(x-40,y-22);ctx.lineTo(x-34,y-52);ctx.lineTo(x-17,y-29);ctx.lineTo(x,y-52);ctx.lineTo(x+9,y-22);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(x-28,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-31,y-7,4,6);}
  for(const a of b.fire){ctx.fillStyle='#ff5b22';ctx.beginPath();ctx.arc(a.x,a.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd64c';ctx.beginPath();ctx.arc(a.x,a.y,6,0,Math.PI*2);ctx.fill();}
  for(const a of b.shots){ctx.fillStyle='#56f7ff';ctx.fillRect(a.x,a.y,18,5);}
  ctx.fillStyle='#263b56';ctx.fillRect(p.x+46,p.y+35,28,10);ctx.fillStyle='#56f7ff';ctx.fillRect(p.x+69,p.y+36,8,7);
- ctx.fillStyle='#263b56';ctx.fillRect(15,15,r.w-30,16);ctx.fillStyle='#ef455b';ctx.fillRect(15,15,(r.w-30)*Math.max(0,b.hp)/20,16);ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText('DRAGON KING '+Math.max(0,b.hp)+'/20',20,28);ctx.fillStyle='#263b56';ctx.fillText('Lives: '+b.lives+'  |  Tap screen to shoot',15,52);ctx.restore();
+ ctx.fillStyle='#263b56';ctx.fillRect(15,15,r.w-30,16);ctx.fillStyle='#ef455b';ctx.fillRect(15,15,(r.w-30)*Math.max(0,b.hp)/b.maxHp,16);ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText(b.name+' '+Math.max(0,b.hp)+'/'+b.maxHp,20,28);ctx.fillStyle='#263b56';ctx.fillText('Lives: '+b.lives+'  |  Tap screen to shoot',15,52);ctx.restore();
 }
 loadLeaderboard();
 if('serviceWorker'  in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
