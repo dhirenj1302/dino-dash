@@ -5,7 +5,7 @@ export async function onRequestPost({request,env}) {
   if (!body || typeof body !== 'object') return json({error:'Invalid request.'},400);
   const name=String(body.name||'').trim(), score=Number(body.score), level=Number(body.level), coins=Number(body.coins), duration=Number(body.duration);
   if (!NAME_PATTERN.test(name)) return json({error:'Use a short first name or nickname.'},400);
-  if (![score,level,coins,duration].every(Number.isInteger) || score<0 || score>500000 || level<1 || level>10 || coins<0 || coins>10000 || duration<1 || duration>7200 || score>duration*240+coins*80+3000) return json({error:'Invalid score data.'},400);
+  if (![score,level,coins,duration].every(Number.isInteger) || score<0 || score>500000 || level<1 || level>15 || coins<0 || coins>10000 || duration<1 || duration>7200 || score>duration*240+coins*80+3000+(level===15?5000:0)) return json({error:'Invalid score data.'},400);
   const key=name.toLowerCase(), db=env.DB;
   try {
     await db.prepare(DDL).run();

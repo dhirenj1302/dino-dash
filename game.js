@@ -33,7 +33,12 @@ const LEVELS = [
   {name:'Storm', sky:'#718aa5', ground:'#4e785f', speed:425, spawn:1.24, obstacle:3, scoreEnd:7700},
   {name:'Robot City', sky:'#9ec6dc', ground:'#6a7889', speed:445, spawn:1.18, obstacle:3, scoreEnd:9400},
   {name:'Meteor World', sky:'#5c396d', ground:'#5b4a52', speed:465, spawn:1.12, obstacle:4, scoreEnd:11250},
-  {name:'Rainbow Kingdom', sky:'#f3c6ff', ground:'#8ecf78', speed:485, spawn:1.06, obstacle:4, scoreEnd:999999}
+  {name:'Rainbow Kingdom', sky:'#f3c6ff', ground:'#8ecf78', speed:485, spawn:1.06, obstacle:4, scoreEnd:13250},
+  {name:'Underwater Kingdom',sky:'#42b9d7',ground:'#367c99',speed:495,spawn:1.04,obstacle:4,scoreEnd:15500},
+  {name:'Haunted Forest',sky:'#443b65',ground:'#364c48',speed:505,spawn:1.02,obstacle:4,scoreEnd:18000},
+  {name:'Candy Land',sky:'#ffc2e7',ground:'#e88bb7',speed:515,spawn:1.00,obstacle:4,scoreEnd:20750},
+  {name:'Alien Planet',sky:'#463d8d',ground:'#7763aa',speed:525,spawn:.98,obstacle:4,scoreEnd:23750},
+  {name:'Dragon Kingdom',sky:'#ef835c',ground:'#704c42',speed:0,spawn:99,obstacle:4,scoreEnd:999999}
 ];
 
 function showScreen(name){
@@ -59,7 +64,7 @@ async function loadLeaderboard(){
 function renderLeaderboard(players){
   const list = Array.isArray(players) ? players : [];
   if(!list.length){ leaderboardList.innerHTML = '<li class="empty">No scores yet — be the first!</li>'; return; }
-  leaderboardList.innerHTML = list.slice(0,20).map((p,i)=>`<li><span class="rank">${i+1}</span><span>${escapeHtml(p.name||p.nickname||'Player')}</span><span class="score">${Number(p.best_score ?? p.score ?? 0).toLocaleString()}</span><span class="lvl">L${Number(p.best_level ?? p.level ?? 1)}</span></li>`).join('');
+  leaderboardList.innerHTML = list.slice(0,20).map((p,i)=>`<li><span class="rank">${i+1}</span><span>${escapeHtml(p.name||p.nickname||'Player')}</span><span class="score">${Number(p.score ?? p.best_score ?? 0).toLocaleString()}</span><span class="lvl">L${Number(p.best_level ?? p.level ?? 1)}</span></li>`).join('');
 }
 
 function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
@@ -109,6 +114,7 @@ async function beginGame(){
   const name=nicknameInput.value.trim().replace(/\s+/g,' ').slice(0,16);
   if(!name){$('startHint').textContent='Please enter a nickname first';nicknameInput.focus();return;}
   currentPlayer=name;localStorage.setItem('dinoNickname',name);
+  $('gameOverScreen').querySelector('h2').textContent='GAME OVER';
   showScreen('game');
   requestAnimationFrame(()=>{
     resizeCanvas(); run=createRun(); run.player.y=run.groundY-run.player.h; countdownStart();
@@ -136,9 +142,9 @@ function loop(t){
 }
 
 function update(dt){
-  const r=run,lvl=LEVELS[r.level-1]; r.elapsed+=dt; r.score+=dt*(76+r.level*5);
-  const next=r.level<10 && r.score>=LEVELS[r.level-1].scoreEnd;
-  if(next){r.level++;showLevelBanner();}
+  const r=run,lvl=LEVELS[r.level-1]; if(r.boss){updateBoss(dt);return;} r.elapsed+=dt; r.score+=dt*(76+r.level*5);
+  const next=r.level<LEVELS.length && r.score>=LEVELS[r.level-1].scoreEnd;
+  if(next){r.level++;showLevelBanner();if(r.level===15){startBoss();return;}}
   const current=LEVELS[r.level-1];
   r.player.vy+=1900*dt;r.player.y+=r.player.vy*dt;
   if(r.player.y>=r.groundY-r.player.h){r.player.y=r.groundY-r.player.h;r.player.vy=0;r.player.jumps=0;}
@@ -172,6 +178,7 @@ function draw(){
   const r=run,lvl=LEVELS[r.level-1];ctx.clearRect(0,0,r.w,r.h);
   const grad=ctx.createLinearGradient(0,0,0,r.h);grad.addColorStop(0,lvl.sky);grad.addColorStop(1,'#eefacb');ctx.fillStyle=grad;ctx.fillRect(0,0,r.w,r.h);
   drawWorld(r.level,r);drawClouds(r);ctx.fillStyle=lvl.ground;ctx.fillRect(0,r.groundY,r.w,r.h-r.groundY);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,r.groundY, r.w,7);
+  if(r.boss)drawBoss();
   for(const c of r.coinsArr)drawCoin(c);for(const o of r.obstacles)drawObstacle(o);drawPlayer(r.player);
   for(const p of r.particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);}ctx.globalAlpha=1;
   ctx.fillStyle='rgba(20,53,86,.82)';ctx.font='800 18px Arial';ctx.fillText(lvl.name,18,r.h-18);
@@ -184,7 +191,8 @@ function drawWorld(level,r){
   else if(level===4){ctx.fillStyle='#fff';for(let x=0;x<r.w;x+=190){ctx.beginPath();ctx.moveTo(x,r.groundY);ctx.lineTo(x+90,r.groundY-120);ctx.lineTo(x+180,r.groundY);ctx.fill();}}
   else if(level===5){ctx.fillStyle='#8a3a2d';ctx.beginPath();ctx.moveTo(r.w*.55,r.groundY);ctx.lineTo(r.w*.72,r.groundY-210);ctx.lineTo(r.w*.88,r.groundY);ctx.fill();}
   else if(level===6){ctx.fillStyle='#fff';for(let i=0;i<60;i++)ctx.fillRect((i*97)%r.w,(i*47)%(r.groundY-30),2,2);}
-  else {ctx.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<r.w;x+=100)ctx.fillRect(x,r.groundY-80-(x%3)*30,55,80+(x%3)*30);}
+  else if(level>=11){for(let x=25;x<r.w;x+=95){ctx.fillStyle=['#56e0bc','#25263b','#ff70b5','#a9ff7c','#592c36'][level-11];ctx.beginPath();if(level===11){ctx.ellipse(x,r.groundY-35,16,48,0,0,Math.PI*2);}else if(level===12){ctx.fillRect(x-5,r.groundY-95,10,95);ctx.moveTo(x-32,r.groundY-55);ctx.lineTo(x,r.groundY-135);ctx.lineTo(x+32,r.groundY-55);}else if(level===13){ctx.fillRect(x-4,r.groundY-65,8,65);ctx.arc(x,r.groundY-78,25,0,Math.PI*2);}else if(level===14){ctx.ellipse(x,r.groundY-100,36,12,0,0,Math.PI*2);}else{ctx.fillRect(x-20,r.groundY-85,40,85);ctx.fillRect(x-20,r.groundY-100,10,15);ctx.fillRect(x+10,r.groundY-100,10,15);}ctx.fill();}}
+  else {ctx.fillStyle='rgba(255,255,255,.35)' ;for(let x=0;x<r.w;x+=100)ctx.fillRect(x,r.groundY-80-(x%3)*30,55,80+(x%3)*30);}
   ctx.restore();
 }
 function drawClouds(r){ctx.fillStyle='rgba(255,255,255,.72)';for(const c of r.clouds){ctx.beginPath();ctx.arc(c.x,c.y,c.s*.45,0,Math.PI*2);ctx.arc(c.x+c.s*.5,c.y+5,c.s*.35,0,Math.PI*2);ctx.arc(c.x-c.s*.5,c.y+7,c.s*.32,0,Math.PI*2);ctx.fill();}}
@@ -213,7 +221,33 @@ async function endGame(){
   }catch(e){$('saveStatus').textContent='Score could not be saved. Check the database binding.';}
   await loadGameOverLeaderboard();
 }
-async function loadGameOverLeaderboard(){try{const r=await fetch('/api/leaderboard',{cache:'no-store'});const d=await r.json();const p=d.players||d.scores||d||[];$('gameOverLeaderboard').innerHTML=p.slice(0,5).map((x,i)=>`<div><span>${i+1}. ${escapeHtml(x.name||'Player')}</span><strong>${Number(x.best_score??x.score??0).toLocaleString()}</strong></div>`).join('');}catch{$('gameOverLeaderboard').innerHTML='';}}
+async function loadGameOverLeaderboard(){try{const r=await fetch('/api/leaderboard',{cache:'no-store'});const d=await r.json();const p=d.players||d.scores||d||[];$('gameOverLeaderboard').innerHTML=p.slice(0,5).map((x,i)=>`<div><span>${i+1}. ${escapeHtml(x.name||'Player')}</span><strong>${Number(x.score??x.best_score??0).toLocaleString()}</strong></div>`).join('');}catch{$('gameOverLeaderboard').innerHTML='';}}
 
+function startBoss(){
+  run.obstacles=[];run.coinsArr=[];run.boss={hp:20,lives:3,shots:[],fire:[],timer:2,cooldown:0,inv:0,won:false};
+  const banner=$('levelBanner');banner.textContent='DRAGON KING! Tap screen to shoot';banner.classList.remove('hidden');
+}
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{if(!run?.boss||run.over||state!=='game')return;e.preventDefault();const b=run.boss;if(b.cooldown>0)return;b.cooldown=.14;b.shots.push({x:run.player.x+55,y:run.player.y+38});});
+function updateBoss(dt){
+ const r=run,b=r.boss,p=r.player;r.elapsed+=dt;b.cooldown-=dt;b.inv-=dt;
+ p.vy+=1900*dt;p.y+=p.vy*dt;if(p.y>=r.groundY-p.h){p.y=r.groundY-p.h;p.vy=0;p.jumps=0;}
+ const bx=r.w- Math.min(105,r.w*.25), by=r.groundY-105;
+ b.timer-=dt;if(b.timer<=0){b.timer=1.35;b.fire.push({x:bx-25,y:r.groundY-25});}
+ for(const a of b.shots){a.x+=720*dt;if(a.x>=bx-38&&a.x<=bx+45&&a.y>=by-45&&a.y<=r.groundY){a.hit=true;b.hp--;}}
+ b.shots=b.shots.filter(a=>!a.hit&&a.x<r.w+20);
+ if(b.hp<=0){b.won=true;r.score+=5000;$('scoreValue').textContent=Math.floor(r.score).toLocaleString();endGame();$('gameOverScreen').querySelector('h2').textContent='VICTORY! DRAGON DEFEATED';return;}
+ for(const a of b.fire){a.x-=300*dt;if(!a.hit&&b.inv<=0&&circleRect({x:a.x,y:a.y,r:13},p)){a.hit=true;b.lives--;b.inv=1.1;}}
+ b.fire=b.fire.filter(a=>!a.hit&&a.x>-20);if(b.lives<=0){endGame();return;}
+ $('scoreValue').textContent=Math.floor(r.score).toLocaleString();$('levelValue').textContent=15;
+}
+function drawBoss(){
+ const r=run,b=r.boss,p=r.player,x=r.w-Math.min(105,r.w*.25),y=r.groundY-105;
+ ctx.save();ctx.fillStyle='#a92c48';ctx.beginPath();ctx.ellipse(x,y+55,43,52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y+25);ctx.lineTo(x+45,y-35);ctx.lineTo(x+30,y+65);ctx.fill();ctx.beginPath();ctx.arc(x-15,y,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce54';ctx.beginPath();ctx.moveTo(x-40,y-22);ctx.lineTo(x-34,y-52);ctx.lineTo(x-17,y-29);ctx.lineTo(x,y-52);ctx.lineTo(x+9,y-22);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(x-28,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-31,y-7,4,6);
+ for(const a of b.fire){ctx.fillStyle='#ff5b22';ctx.beginPath();ctx.arc(a.x,a.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd64c';ctx.beginPath();ctx.arc(a.x,a.y,6,0,Math.PI*2);ctx.fill();}
+ for(const a of b.shots){ctx.fillStyle='#56f7ff';ctx.fillRect(a.x,a.y,18,5);}
+ ctx.fillStyle='#263b56';ctx.fillRect(p.x+46,p.y+35,28,10);ctx.fillStyle='#56f7ff';ctx.fillRect(p.x+69,p.y+36,8,7);
+ ctx.fillStyle='#263b56';ctx.fillRect(15,15,r.w-30,16);ctx.fillStyle='#ef455b';ctx.fillRect(15,15,(r.w-30)*Math.max(0,b.hp)/20,16);ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText('DRAGON KING '+Math.max(0,b.hp)+'/20',20,28);ctx.fillStyle='#263b56';ctx.fillText('Lives: '+b.lives+'  |  Tap screen to shoot',15,52);ctx.restore();
+}
 loadLeaderboard();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker'  in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
