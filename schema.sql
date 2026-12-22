@@ -6,6 +6,5 @@ CREATE TABLE IF NOT EXISTS players (
   best_coins INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-
-CREATE INDEX IF NOT EXISTS idx_players_best_score
-ON players(best_score DESC, updated_at ASC);
+CREATE INDEX IF NOT EXISTS idx_players_best_score ON players(best_score DESC, updated_at ASC);
+CREATE TABLE IF NOT EXISTS player_totals (player_key TEXT PRIMARY KEY, total_score INTEGER NOT NULL DEFAULT 0, games_played INTEGER NOT NULL DEFAULT 0);

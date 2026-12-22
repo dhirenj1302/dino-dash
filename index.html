@@ -11,67 +11,28 @@
 <body>
   <main id="app">
     <section id="startScreen" class="screen active">
-      <header class="hero">
-        <div class="mascot">🦖</div>
-        <h1>DINO DASH</h1>
-        <p>Aaryan &amp; Jamie's challenge</p>
-      </header>
-
+      <header class="hero"><div class="mascot">🦖</div><h1>DINO DASH</h1><p>Aaryan &amp; Jamie's challenge</p></header>
       <section class="card leaderboard-card">
-        <div class="card-title-row">
-          <div>
-            <h2>🏆 Leaderboard</h2>
-            <small id="leaderboardStatus">Loading scores…</small>
-          </div>
-          <button id="refreshLeaderboard" class="icon-btn" aria-label="Refresh leaderboard">↻</button>
-        </div>
+        <div class="card-title-row"><div><h2>🏆 Total Points Leaderboard</h2><small id="leaderboardStatus">Loading scores…</small></div><button id="refreshLeaderboard" class="icon-btn" aria-label="Refresh leaderboard">↻</button></div>
+        <small>Every finished game adds to your total. Use the same nickname each time.</small>
         <ol id="leaderboardList" class="leaderboard-list"></ol>
       </section>
-
       <section class="card setup-card">
-        <label for="nickname">Player nickname</label>
-        <input id="nickname" maxlength="16" autocomplete="nickname" placeholder="e.g. Aaryan" />
+        <label for="nickname">Player nickname</label><input id="nickname" maxlength="16" autocomplete="nickname" placeholder="e.g. Aaryan" />
         <small>Use a first name or nickname only. Your selfie stays on this device.</small>
-        <div class="setup-actions">
-          <label class="selfie-btn" for="selfieInput">📷 SELFIE</label>
-          <input id="selfieInput" type="file" accept="image/*" capture="user" hidden />
-          <button id="removeSelfie" class="secondary-btn">Remove</button>
-        </div>
-        <div id="selfiePreviewWrap" class="selfie-preview-wrap hidden">
-          <img id="selfiePreview" alt="Selfie preview" />
-        </div>
+        <div class="setup-actions"><label class="selfie-btn" for="selfieInput">📷 SELFIE</label><input id="selfieInput" type="file" accept="image/*" capture="user" hidden /><button id="removeSelfie" class="secondary-btn">Remove</button></div>
+        <div id="selfiePreviewWrap" class="selfie-preview-wrap hidden"><img id="selfiePreview" alt="Selfie preview" /></div>
       </section>
-
       <p id="startHint" class="start-hint">Enter a nickname, then press JUMP</p>
     </section>
-
     <section id="gameScreen" class="screen">
-      <div class="hud">
-        <div><span>Score</span><strong id="scoreValue">0</strong></div>
-        <div><span>Level</span><strong id="levelValue">1</strong></div>
-        <div><span>Coins</span><strong id="coinValue">0</strong></div>
-      </div>
-      <canvas id="gameCanvas" width="1280" height="720" aria-label="Dino Dash game"></canvas>
-      <div id="levelBanner" class="level-banner hidden">LEVEL 1</div>
-      <div id="countdown" class="countdown hidden">3</div>
+      <div class="hud"><div><span>Score</span><strong id="scoreValue">0</strong></div><div><span>Level</span><strong id="levelValue">1</strong></div><div><span>Coins</span><strong id="coinValue">0</strong></div></div>
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Dino Dash game"></canvas><div id="levelBanner" class="level-banner hidden">LEVEL 1</div><div id="countdown" class="countdown hidden">3</div>
     </section>
-
-    <section id="gameOverScreen" class="screen game-over-screen">
-      <div class="card game-over-card">
-        <div class="mascot">🦖</div>
-        <h2>GAME OVER</h2>
-        <p class="result-line">Score <strong id="finalScore">0</strong></p>
-        <p class="result-line">Level <strong id="finalLevel">1</strong></p>
-        <p class="result-line">Coins <strong id="finalCoins">0</strong></p>
-        <p id="saveStatus" class="save-status">Saving score…</p>
-        <div id="gameOverLeaderboard" class="mini-leaderboard"></div>
-        <button id="backToStart" class="secondary-btn wide">Leaderboard &amp; play again</button>
-      </div>
-    </section>
-
+    <section id="gameOverScreen" class="screen game-over-screen"><div class="card game-over-card"><div class="mascot">🦖</div><h2>GAME OVER</h2><p class="result-line">Score <strong id="finalScore">0</strong></p><p class="result-line">Level <strong id="finalLevel">1</strong></p><p class="result-line">Coins <strong id="finalCoins">0</strong></p><p id="saveStatus" class="save-status">Saving score…</p><div id="gameOverLeaderboard" class="mini-leaderboard"></div><button id="backToStart" class="secondary-btn wide">Leaderboard &amp; play again</button></div></section>
     <button id="jumpButton" class="jump-button" aria-label="Jump">JUMP</button>
   </main>
-
   <script src="game.js" defer></script>
+  <script src="cumulative.js" defer></script>
 </body>
 </html>
