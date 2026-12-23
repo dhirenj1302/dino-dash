@@ -38,7 +38,12 @@ const LEVELS = [
   {name:'Haunted Forest',sky:'#443b65',ground:'#364c48',speed:505,spawn:1.02,obstacle:4,scoreEnd:18000},
   {name:'Candy Land',sky:'#ffc2e7',ground:'#e88bb7',speed:515,spawn:1.00,obstacle:4,scoreEnd:20750},
   {name:'Alien Planet',sky:'#463d8d',ground:'#7763aa',speed:525,spawn:.98,obstacle:4,scoreEnd:23750},
-  {name:'Dragon Kingdom',sky:'#ef835c',ground:'#704c42',speed:0,spawn:99,obstacle:4,scoreEnd:999999}
+  {name:'Dragon Kingdom',sky:'#ef835c',ground:'#704c42',speed:0,spawn:99,obstacle:4,scoreEnd:28750},
+  {name:'Pirate Island',sky:'#79d9ed',ground:'#d7ac64',speed:535,spawn:.96,obstacle:4,scoreEnd:32000},
+  {name:'Jurassic Jungle',sky:'#a3db83',ground:'#397c46',speed:545,spawn:.94,obstacle:4,scoreEnd:35500},
+  {name:'Cyber City',sky:'#34376c',ground:'#495278',speed:555,spawn:.92,obstacle:4,scoreEnd:39250},
+  {name:'Galaxy Adventure',sky:'#24254f',ground:'#706b9a',speed:565,spawn:.90,obstacle:4,scoreEnd:43250},
+  {name:"Titan's Fortress",sky:'#637c98',ground:'#414c62',speed:0,spawn:99,obstacle:4,scoreEnd:999999}
 ];
 
 function showScreen(name){
@@ -192,6 +197,11 @@ function drawWorld(level,r){
   else if(level===5){ctx.fillStyle='#8a3a2d';ctx.beginPath();ctx.moveTo(r.w*.55,r.groundY);ctx.lineTo(r.w*.72,r.groundY-210);ctx.lineTo(r.w*.88,r.groundY);ctx.fill();}
   else if(level===6){ctx.fillStyle='#fff';for(let i=0;i<60;i++)ctx.fillRect((i*97)%r.w,(i*47)%(r.groundY-30),2,2);}
   else if(level>=11){for(let x=25;x<r.w;x+=95){ctx.fillStyle=['#56e0bc','#25263b','#ff70b5','#a9ff7c','#592c36'][level-11];ctx.beginPath();if(level===11){ctx.ellipse(x,r.groundY-35,16,48,0,0,Math.PI*2);}else if(level===12){ctx.fillRect(x-5,r.groundY-95,10,95);ctx.moveTo(x-32,r.groundY-55);ctx.lineTo(x,r.groundY-135);ctx.lineTo(x+32,r.groundY-55);}else if(level===13){ctx.fillRect(x-4,r.groundY-65,8,65);ctx.arc(x,r.groundY-78,25,0,Math.PI*2);}else if(level===14){ctx.ellipse(x,r.groundY-100,36,12,0,0,Math.PI*2);}else{ctx.fillRect(x-20,r.groundY-85,40,85);ctx.fillRect(x-20,r.groundY-100,10,15);ctx.fillRect(x+10,r.groundY-100,10,15);}ctx.fill();}}
+  else if(level===16){ctx.fillStyle='#865b36';for(let x=30;x<r.w;x+=240){ctx.fillRect(x,r.groundY-45,130,35);ctx.fillRect(x+60,r.groundY-145,5,100);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+65,r.groundY-140);ctx.lineTo(x+125,r.groundY-70);ctx.lineTo(x+65,r.groundY-70);ctx.fill();ctx.fillStyle='#865b36';}}
+  else if(level===17){ctx.fillStyle='#246b3a';for(let x=20;x<r.w;x+=95){ctx.fillRect(x,r.groundY-120,12,120);for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x+6,r.groundY-120+i*20,45,16,i*.4,0,Math.PI*2);ctx.fill();}}}
+  else if(level===18){for(let x=0;x<r.w;x+=80){ctx.fillStyle='#182044';ctx.fillRect(x,r.groundY-160,60,160);ctx.fillStyle='#56f7ff';for(let y=r.groundY-145;y<r.groundY-10;y+=25)ctx.fillRect(x+10,y,40,4);}}
+  else if(level===19){ctx.fillStyle='#fff';for(let i=0;i<60;i++)ctx.fillRect((i*97)%r.w,(i*47)%Math.max(1,r.groundY-30),2,2);ctx.fillStyle='#d9a5ff';ctx.beginPath();ctx.arc(r.w*.7,85,48,0,Math.PI*2);ctx.fill();}
+  else if(level===20){ctx.fillStyle='#263b56';for(let x=0;x<r.w;x+=100){ctx.fillRect(x,r.groundY-145,80,145);ctx.fillStyle='#65faff';ctx.fillRect(x+15,r.groundY-120,50,5);ctx.fillStyle='#263b56';}}
   else {ctx.fillStyle='rgba(255,255,255,.35)' ;for(let x=0;x<r.w;x+=100)ctx.fillRect(x,r.groundY-80-(x%3)*30,55,80+(x%3)*30);}
   ctx.restore();
 }
@@ -224,7 +234,7 @@ async function endGame(){
 async function loadGameOverLeaderboard(){try{const r=await fetch('/api/leaderboard',{cache:'no-store'});const d=await r.json();const p=d.players||d.scores||d||[];$('gameOverLeaderboard').innerHTML=p.slice(0,5).map((x,i)=>`<div><span>${i+1}. ${escapeHtml(x.name||'Player')}</span><strong>${Number(x.score??x.best_score??0).toLocaleString()}</strong></div>`).join('');}catch{$('gameOverLeaderboard').innerHTML='';}}
 
 function startBoss(){
-  const config={5:{name:'VOLCANO MONSTER',hp:10,bonus:1000,interval:2.0,speed:230,color:'#e36b25'},10:{name:'RAINBOW ROBOT',hp:15,bonus:2500,interval:1.65,speed:265,color:'#7856c9'},15:{name:'DRAGON KING',hp:20,bonus:5000,interval:1.35,speed:300,color:'#a92c48'}}[run.level];
+  const config={5:{name:'VOLCANO MONSTER',hp:10,bonus:1000,interval:2.0,speed:230,color:'#e36b25'},10:{name:'RAINBOW ROBOT',hp:15,bonus:2500,interval:1.65,speed:265,color:'#7856c9'},15:{name:'DRAGON KING',hp:20,bonus:5000,interval:1.35,speed:300,color:'#a92c48'},20:{name:'MEGA MECHA REX',hp:30,bonus:10000,interval:1.6,speed:290,color:'#647e99'}}[run.level];
   run.obstacles=[];run.coinsArr=[];run.boss={...config,maxHp:config.hp,lives:3,shots:[],fire:[],timer:2,cooldown:0,inv:0,won:false};
   $('levelValue').textContent=run.level;
   const banner=$('levelBanner');banner.textContent=run.boss.name+'! Tap screen to shoot';banner.classList.remove('hidden');
@@ -235,17 +245,17 @@ function updateBoss(dt){
  const r=run,b=r.boss,p=r.player;r.elapsed+=dt;b.cooldown-=dt;b.inv-=dt;
  p.vy+=1900*dt;p.y+=p.vy*dt;if(p.y>=r.groundY-p.h){p.y=r.groundY-p.h;p.vy=0;p.jumps=0;}
  const bx=r.w- Math.min(105,r.w*.25), by=r.groundY-105;
- b.timer-=dt;if(b.timer<=0){b.timer=b.interval;b.fire.push({x:bx-25,y:r.groundY-25});}
+ b.timer-=dt;if(b.timer<=0){const phase=r.level===20?(b.hp>20?0:b.hp>10?1:2):0;b.timer=b.interval-phase*.25;b.fire.push({x:bx-25,y:r.groundY-25});}
  for(const a of b.shots){a.x+=720*dt;if(a.x>=bx-38&&a.x<=bx+45&&a.y>=by-45&&a.y<=r.groundY){a.hit=true;b.hp--;}}
  b.shots=b.shots.filter(a=>!a.hit&&a.x<r.w+20);
- if(b.hp<=0){b.won=true;r.score=Math.max(r.score+b.bonus,LEVELS[r.level-1].scoreEnd===999999?0:LEVELS[r.level-1].scoreEnd);$('scoreValue').textContent=Math.floor(r.score).toLocaleString();if(r.level===15){endGame();$('gameOverScreen').querySelector('h2').textContent='VICTORY! DRAGON DEFEATED';return;}r.boss=null;r.level++;r.spawnTimer=2.9;$('levelValue').textContent=r.level;showLevelBanner();return;}
- for(const a of b.fire){a.x-=b.speed*dt;if(!a.hit&&b.inv<=0&&circleRect({x:a.x,y:a.y,r:13},p)){a.hit=true;b.lives--;b.inv=1.1;}}
+ if(b.hp<=0){b.won=true;r.score=Math.max(r.score+b.bonus,LEVELS[r.level-1].scoreEnd===999999?0:LEVELS[r.level-1].scoreEnd);$('scoreValue').textContent=Math.floor(r.score).toLocaleString();if(r.level===20){endGame();$('gameOverScreen').querySelector('h2').textContent='VICTORY! MECHA REX DEFEATED';return;}r.boss=null;r.level++;r.spawnTimer=2.9;$('levelValue').textContent=r.level;showLevelBanner();return;}
+ for(const a of b.fire){a.x-=(b.speed+(r.level===20?(b.hp>20?0:b.hp>10?35:70):0))*dt;if(!a.hit&&b.inv<=0&&circleRect({x:a.x,y:a.y,r:13},p)){a.hit=true;b.lives--;b.inv=1.1;}}
  b.fire=b.fire.filter(a=>!a.hit&&a.x>-20);if(b.lives<=0){endGame();return;}
  $('scoreValue').textContent=Math.floor(r.score).toLocaleString();$('levelValue').textContent=r.level;
 }
 function drawBoss(){
  const r=run,b=r.boss,p=r.player,x=r.w-Math.min(105,r.w*.25),y=r.groundY-105;
- ctx.save();ctx.fillStyle=b.color;if(r.level===10){ctx.fillRect(x-40,y-20,80,110);ctx.fillStyle='#b9e8ff';ctx.fillRect(x-30,y-10,60,28);ctx.fillStyle='#333';ctx.fillRect(x-22,y,12,8);ctx.fillRect(x+10,y,12,8);}else if(r.level===5){ctx.beginPath();ctx.moveTo(x-48,y+95);ctx.lineTo(x-20,y-35);ctx.lineTo(x+15,y-15);ctx.lineTo(x+48,y+95);ctx.fill();ctx.fillStyle='#ffcf49';ctx.fillRect(x-20,y+10,12,9);ctx.fillRect(x+8,y+10,12,9);}else{ctx.beginPath();ctx.ellipse(x,y+55,43,52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y+25);ctx.lineTo(x+45,y-35);ctx.lineTo(x+30,y+65);ctx.fill();ctx.beginPath();ctx.arc(x-15,y,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce54';ctx.beginPath();ctx.moveTo(x-40,y-22);ctx.lineTo(x-34,y-52);ctx.lineTo(x-17,y-29);ctx.lineTo(x,y-52);ctx.lineTo(x+9,y-22);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(x-28,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-31,y-7,4,6);}
+ ctx.save();ctx.fillStyle=b.color;if(r.level===20){ctx.fillRect(x-43,y+12,78,76);ctx.fillRect(x-58,y-24,70,43);ctx.fillRect(x-35,y+85,18,20);ctx.fillRect(x+12,y+85,18,20);ctx.beginPath();ctx.moveTo(x+30,y+35);ctx.lineTo(x+65,y+12);ctx.lineTo(x+30,y+65);ctx.fill();ctx.fillStyle='#65faff';ctx.fillRect(x-48,y-13,18,9);ctx.fillRect(x-20,y+38,40,9);ctx.fillStyle='#263b56';ctx.fillRect(x-54,y+5,35,6);}else if(r.level===10){ctx.fillRect(x-40,y-20,80,110);ctx.fillStyle='#b9e8ff';ctx.fillRect(x-30,y-10,60,28);ctx.fillStyle='#333';ctx.fillRect(x-22,y,12,8);ctx.fillRect(x+10,y,12,8);}else if(r.level===5){ctx.beginPath();ctx.moveTo(x-48,y+95);ctx.lineTo(x-20,y-35);ctx.lineTo(x+15,y-15);ctx.lineTo(x+48,y+95);ctx.fill();ctx.fillStyle='#ffcf49';ctx.fillRect(x-20,y+10,12,9);ctx.fillRect(x+8,y+10,12,9);}else{ctx.beginPath();ctx.ellipse(x,y+55,43,52,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y+25);ctx.lineTo(x+45,y-35);ctx.lineTo(x+30,y+65);ctx.fill();ctx.beginPath();ctx.arc(x-15,y,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce54';ctx.beginPath();ctx.moveTo(x-40,y-22);ctx.lineTo(x-34,y-52);ctx.lineTo(x-17,y-29);ctx.lineTo(x,y-52);ctx.lineTo(x+9,y-22);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(x-28,y-4,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-31,y-7,4,6);}
  for(const a of b.fire){ctx.fillStyle='#ff5b22';ctx.beginPath();ctx.arc(a.x,a.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd64c';ctx.beginPath();ctx.arc(a.x,a.y,6,0,Math.PI*2);ctx.fill();}
  for(const a of b.shots){ctx.fillStyle='#56f7ff';ctx.fillRect(a.x,a.y,18,5);}
  ctx.fillStyle='#263b56';ctx.fillRect(p.x+46,p.y+35,28,10);ctx.fillStyle='#56f7ff';ctx.fillRect(p.x+69,p.y+36,8,7);
